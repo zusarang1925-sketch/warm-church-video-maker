@@ -412,6 +412,18 @@ def make_opening_card(event, out_path):
     for ln in lines:
         d.text((cx, y * s), ln, font=f_title, fill=CREAM + (255,), anchor="ma")
         y += 148 if f_title.size >= 112 * s else 118
+    # v1.1.0(AI 협업): 오프닝 부제(subtitle) — 제목 아래 금색 한 줄 (값이 있을 때만 그림)
+    sub = (event.get("subtitle") or "").strip()
+    if sub:
+        f_sub = ImageFont.truetype(F_GB_R, 46 * s)
+        sub_lines = wrap_balanced(d, sub, f_sub, 1520 * s)
+        if len(sub_lines) > 2:
+            f_sub = ImageFont.truetype(F_GB_R, 40 * s)
+            sub_lines = wrap_balanced(d, sub, f_sub, 1560 * s)[:2]
+        for ln in sub_lines:
+            d.text((cx, (y + 2) * s), ln, font=f_sub, fill=(232, 205, 152, 245), anchor="ma")
+            y += 60 if f_sub.size >= 46 * s else 52
+        y += 8
     y += 12
     lw = 300 * s
     d.line([(cx - lw, y * s), (cx - 22 * s, y * s)], fill=(226, 197, 138, 170), width=2 * s)

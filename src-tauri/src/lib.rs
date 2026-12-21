@@ -417,6 +417,13 @@ struct RenderRequest {
     chapters: Vec<ChapterIn>,
     sound: String,
     logo: bool,
+    // v1.1.0(AI 협업): 선택 필드 — 없으면 예전 기본 문구를 그대로 씁니다.
+    #[serde(default)]
+    subtitle: Option<String>,
+    #[serde(default)]
+    ending: Option<String>,
+    #[serde(default)]
+    ending_sub: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -495,13 +502,23 @@ fn do_render(app: tauri::AppHandle, req: RenderRequest) -> Result<RenderResult, 
         .iter()
         .map(|c| serde_json::json!({ "text": c.text, "photos": [c.photos[0], c.photos[1]] }))
         .collect();
+    let subtitle = req.subtitle.clone().unwrap_or_default().trim().to_string();
+    let ending = match req.ending.clone() {
+        Some(s) if !s.trim().is_empty() => s.trim().to_string(),
+        _ => "함께 예배하고, 함께 사랑하며,\n함께 걸어갑니다.".to_string(),
+    };
+    let ending_sub = match req.ending_sub.clone() {
+        Some(s) if !s.trim().is_empty() => s.trim().to_string(),
+        _ => "은혜의 순간을 기억합니다.".to_string(),
+    };
     let event = serde_json::json!({
         "event_name": req.event_name.clone(),
         "title": req.title.clone(),
+        "subtitle": subtitle,
         "date": req.date.clone(),
         "church": "따뜻한교회",
-        "ending": "함께 예배하고, 함께 사랑하며,\n함께 걸어갑니다.",
-        "ending_sub": "은혜의 순간을 기억합니다.",
+        "ending": ending,
+        "ending_sub": ending_sub,
         "opening_seconds": 3.5,
         "ending_seconds": 4.5,
         "zoom": 1.04,

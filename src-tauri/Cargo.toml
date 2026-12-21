@@ -1,6 +1,6 @@
 [package]
 name = "warm-church-video-maker"
-version = "1.0.0"
+version = "1.1.0"
 description = "따뜻한교회 행사 사진·동영상으로 감사 영상을 만드는 앱"
 authors = ["따뜻한교회"]
 edition = "2021"
