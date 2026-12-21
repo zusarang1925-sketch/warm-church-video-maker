@@ -496,9 +496,9 @@ fn do_render(app: tauri::AppHandle, req: RenderRequest) -> Result<RenderResult, 
         .map(|c| serde_json::json!({ "text": c.text, "photos": [c.photos[0], c.photos[1]] }))
         .collect();
     let event = serde_json::json!({
-        "event_name": req.event_name,
-        "title": req.title,
-        "date": req.date,
+        "event_name": req.event_name.clone(),
+        "title": req.title.clone(),
+        "date": req.date.clone(),
         "church": "따뜻한교회",
         "ending": "함께 예배하고, 함께 사랑하며,\n함께 걸어갑니다.",
         "ending_sub": "은혜의 순간을 기억합니다.",
