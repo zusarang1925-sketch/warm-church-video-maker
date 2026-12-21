@@ -1,0 +1,16 @@
+# build outputs
+src-tauri/target/
+src-tauri/gen/
+node_modules/
+dist/
+
+# downloaded at build time by .github/workflows/build-windows.yml
+src-tauri/python/
+src-tauri/binaries/ffmpeg.exe
+*.zip
+
+# local
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

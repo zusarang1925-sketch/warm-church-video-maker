@@ -1,0 +1,72 @@
+# 따뜻한 영상 — Windows 설치 파일(.exe) 빌드 저장소
+
+따뜻한교회 행사 사진·동영상으로 **1080p 감사 영상(MP4)** 을 만드는 데스크톱 앱입니다.
+Tauri 2 + 번들 Python 3.12 + FFmpeg 로 동작하며, **모든 처리는 이 컴퓨터 안에서만** 이루어집니다 (유료 API·외부 업로드 없음).
+
+- 앱 이름: **따뜻한 영상** · 버전 `1.0.0`
+- 저장소: **비공개(private)** · `zusarang1925-sketch/warm-church-video-maker`
+- 설치 파일: 이 저장소의 **Releases** 또는 GitHub Actions **Artifacts** 의 `따뜻한 영상_1.0.0_x64-setup.exe`
+- 바탕화면 바로가기: 설치 직후 자동 생성 (NSIS 훅 `windows/hooks.nsh` → `CreateOrUpdateDesktopShortcut`)
+
+## 1. 무엇이 들어 있나
+
+| 경로 | 설명 |
+|---|---|
+| `web/index.html` | 4단계 화면 (담기 → 행사 정보 → 제목·자막 → 만들기·완성). Tauri 브리지 포함 |
+| `web/assets/` | 공식 컬러 로고, 글꼴(고운바탕·Noto Sans KR), 포스터, 데모 썸네일 |
+| `src-tauri/` | Rust(Tauri 2) 앱. `src/lib.rs` 에 네이티브 커맨드 |
+| `src-tauri/engine/` | 영상 엔진(`render_warm_video_v2.py` v3 · `auto_select.py` · `tools/make_bgm.py` · 글꼴 · 로고) |
+| `src-tauri/icons/` | 크림 라운드 배경 앱 아이콘 (`icon.ico` 16/32/48/64/128/256 멀티사이즈 + PNG) |
+| `src-tauri/windows/hooks.nsh` | NSIS 설치 훅 — 바탕화면 바로가기 자동 생성 |
+| `.github/workflows/build-windows.yml` | `windows-latest` 에서 번들 구성 → Tauri NSIS 빌드 → Artifact·Release 업로드 |
+
+빌드 시 워크플로가 내려받는 파일(저장소에는 커밋하지 않음):
+- Python 3.12.10 embeddable (`python-3.12.10-embed-amd64.zip`) + `pillow==13.0.0`, `numpy==2.5.4`, `opencv-python-headless==5.1.0.95` → `src-tauri/python/`
+- FFmpeg 정적 빌드(`ffmpeg.exe` 1개 파일, gyan.dev essentials) → `src-tauri/binaries/ffmpeg.exe`
+
+## 2. 네이티브 커맨드 (Rust → `web/index.html`)
+
+| 커맨드 | 하는 일 |
+|---|---|
+| `pick_media_folder` | Windows 네이티브 폴더 선택 대화상자 (rfd) |
+| `scan_folder` | 폴더의 사진·동영상 목록 + 미리보기 썸네일(base64 JPEG, EXIF 회전 반영) + 파일 시각 |
+| `auto_select` | 번들 OpenCV로 중복·흔들림·노출 자동 선별 (`auto_select.py`) |
+| `environment_info` | 번들 파이썬·패키지·FFmpeg 준비 상태 점검 |
+| `render_video` | 사용자가 고른 순서 그대로 `render_warm_video_v2.py` 실행 → `바탕화면\따뜻한교회_영상\연도_제목.mp4` |
+| `open_in_explorer` / `open_media_file` | 저장 폴더 열기(파일 선택 상태로) / 기본 플레이어로 영상 열기 |
+
+## 3. v3 변경 — 오프닝·엔딩 카드 로고 35~40% 축소
+
+| 카드 | v2 | v3 | 비율 |
+|---|--:|--:|--:|
+| 오프닝 카드 크림 배지 로고 가로 | 476px | **295px** | −38% |
+| 엔딩 카드 로고 가로 | 580px | **360px** | −38% |
+
+- 로고가 작아진 만큼 카드 전체 블록을 아래로 살짝 내려 위·아래 여백을 균형 있게 맞췄습니다 (오프닝 배지 윗선 152px, 엔딩 로고 윗선 190px).
+- `index.html` 3단계 ‘오프닝·엔딩 미리보기’ 미니 카드도 같은 비율로 줄였습니다 (오프닝 배지 로고 높이 20→12.5px, 엔딩 로고 22→13.5px).
+- 기준 이미지: `downloads/warm-video-v2/opening-card-v3.png`, `ending-card-v3.png`
+
+## 4. 정직한 적용 범위 (v1.0.0)
+
+- **되는 것**: 네이티브 폴더 선택 · 실제 사진/동영상 목록(썸네일) · 선택·순서 변경 · 제목 3안·자막 4개 자동 뽑기(오프라인 키워드 생성기) · 자동 선별(번들 OpenCV) · 실제 MP4 렌더(오프닝/엔딩 카드 · 컬러 로고 워터마크 · Ken Burns · 동영상 클립 · 원본 소리 3모드 · 챕터 자막 · 자체 합성 BGM · −16 LUFS) · 완성 경로 표시 · 바로 보기 · 저장 폴더 열기 · 바탕화면 바로가기
+- **아직 안 되는 것 / 시안 단계**:
+  - 3단계 ‘음악 6곡’ 선택과 ‘내 MP3’ 는 엔진에 아직 연결되지 않아, 렌더에는 엔진 자체 합성 BGM 1곡이 들어갑니다.
+  - 렌더링 중 진행률은 실제 진행률이 아니라 92%까지 서서히 오르는 대기 표시이며, ‘제작 취소’는 렌더 중 비활성화됩니다.
+  - 완성 화면의 미리보기 그림은 데모 포스터(고정 이미지)입니다. 실제 결과는 ‘바로 보기’로 재생됩니다.
+  - 촬영 시각 정렬은 EXIF가 아니라 파일 수정 시각 기준입니다(썸네일 방향은 EXIF 회전 반영).
+  - 설치 직후 실행 시 Windows SmartScreen 경고가 뜰 수 있습니다(코드 서명 없음 → ‘추가 정보 → 실행’).
+  - Python/OpenCV/FFmpeg 번들로 설치 파일 용량이 커집니다(100MB 안팎 예상).
+
+## 5. 로컬에서 빌드하려면 (Windows)
+
+```powershell
+npm install -g @tauri-apps/cli@^2
+# 워크플로의 "Bundle Python…" · "Bundle FFmpeg…" 단계와 같은 준비를 마친 뒤
+tauri build --bundles nsis --ci
+# 결과: src-tauri/target/release/bundle/nsis/따뜻한 영상_1.0.0_x64-setup.exe
+```
+
+## 6. 수정 규칙
+
+- ‘오포읍’ · `#양벌리교회` 표기는 쓰지 않습니다.
+- 유료 API·카드 결제 없음. 사진·영상 원본은 바깥으로 나가지 않습니다.

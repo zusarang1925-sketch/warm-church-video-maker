@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "따뜻한 영상",
+  "mainBinaryName": "warm-video",
+  "version": "1.0.0",
+  "identifier": "kr.warmchurch.warmvideo",
+  "build": {
+    "frontendDist": "../web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "따뜻한 영상 — 따뜻한교회",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 1100,
+        "minHeight": 720,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "따뜻한교회",
+    "homepage": "https://warmchurch.org",
+    "shortDescription": "따뜻한교회 행사 사진·동영상으로 감사 영상을 만드는 앱",
+    "longDescription": "행사 사진과 동영상을 담고, 행사 정보와 제목·자막을 정하면 오프닝·엔딩 카드(공식 컬러 로고)와 배경 음악을 넣어 1080p MP4 영상을 만듭니다. 모든 처리는 이 컴퓨터 안에서만 이루어집니다.",
+    "copyright": "© 2026 따뜻한교회",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": [
+      "engine/",
+      "python/",
+      "binaries/ffmpeg.exe"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Korean", "English"],
+        "displayLanguageSelector": false,
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  }
+}

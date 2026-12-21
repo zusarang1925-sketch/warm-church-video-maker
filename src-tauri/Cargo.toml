@@ -1,0 +1,28 @@
+[package]
+name = "warm-church-video-maker"
+version = "1.0.0"
+description = "따뜻한교회 행사 사진·동영상으로 감사 영상을 만드는 앱"
+authors = ["따뜻한교회"]
+edition = "2021"
+
+[lib]
+name = "warm_church_video_maker_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+rfd = "0.15"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "gif"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
