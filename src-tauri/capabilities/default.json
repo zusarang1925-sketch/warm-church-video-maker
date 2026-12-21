@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "따뜻한 영상 기본 창 권한 (앱 자체 Rust 커맨드는 별도 권한 없이 동작)",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
