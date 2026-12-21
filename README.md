@@ -1,12 +1,21 @@
-# 따뜻한 영상 — Windows 설치 파일(.exe) 빌드 저장소
+# 따뜻한 영상 — Windows 설치 파일(.exe) 배포 저장소
 
 따뜻한교회 행사 사진·동영상으로 **1080p 감사 영상(MP4)** 을 만드는 데스크톱 앱입니다.
 Tauri 2 + 번들 Python 3.12 + FFmpeg 로 동작하며, **모든 처리는 이 컴퓨터 안에서만** 이루어집니다 (유료 API·외부 업로드 없음).
 
 - 앱 이름: **따뜻한 영상** · 버전 `1.1.0`
-- 저장소: **비공개(private)** · `zusarang1925-sketch/warm-church-video-maker`
-- 설치 파일: 이 저장소의 **Releases** 또는 GitHub Actions **Artifacts** 의 `따뜻한 영상_1.1.0_x64-setup.exe`
+- 저장소: **공개(public)** · `zusarang1925-sketch/warm-church-video-maker`
+- 설치 파일(로그인 없이 바로 다운로드): [Releases · v1.0.0-build.2](https://github.com/zusarang1925-sketch/warm-church-video-maker/releases/tag/v1.0.0-build.2) 의 `warm-church-video_1.1.0_x64-setup.exe` (약 107MB)
+- 웹에서 바로 써 보기(설치 없음 · 폰·PC 브라우저): https://zusarang1925-sketch.github.io/warm-church-bible-2027/video/
 - 바탕화면 바로가기: 설치 직후 자동 생성 (NSIS 훅 `windows/hooks.nsh` → `CreateOrUpdateDesktopShortcut`)
+
+### 성도용 설치 안내 (Windows 10/11 64비트)
+
+1. 위 Releases 링크에서 `warm-church-video_1.1.0_x64-setup.exe` 를 내려받아 실행합니다.
+2. 처음 실행할 때 파란 화면 **Windows의 PC 보호(SmartScreen)** 가 뜨면 **“추가 정보” → “실행”** 을 누릅니다. (코드 서명 전이라 나오는 안내이며, 바이러스가 아닙니다.)
+3. 설치가 끝나면 바탕화면의 **따뜻한 영상** 아이콘으로 실행합니다.
+4. 사진·영상은 이 PC 안에서만 처리되고 바깥으로 전송되지 않습니다. 휴대폰에서는 같은 기능을 웹 버전(`/video/`)으로 쓸 수 있습니다.
+5. 설치 파일에는 Python·FFmpeg 가 함께 들어 있어 용량이 100MB 안팎입니다.
 
 ## 1. 무엇이 들어 있나
 
@@ -78,5 +87,7 @@ tauri build --bundles nsis --ci
 
 ## 6. 수정 규칙
 
-- ‘오포읍’ · `#양벌리교회` 표기는 쓰지 않습니다.
+- 교회 주소는 `경기 광주시 양벌로 195-40` 만 표기하고, 옛 행정동 이름이나 해시태그형 교회 명칭은 덧붙이지 않습니다.
 - 유료 API·카드 결제 없음. 사진·영상 원본은 바깥으로 나가지 않습니다.
+- 글꼴은 SIL Open Font License(OFL) 오픈 글꼴(고운바탕·Noto Sans KR)만 사용합니다.
+- 문의: 따뜻한교회 https://warmchurch.org
