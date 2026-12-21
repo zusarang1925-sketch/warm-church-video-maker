@@ -1,0 +1,102 @@
+name: build-windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (Tauri CLI)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Setup Python 3.12 (for downloading wheels)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bundle Python 3.12 embeddable + Pillow / NumPy / OpenCV
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path src-tauri/python | Out-Null
+          Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip" -OutFile python-embed.zip
+          Expand-Archive python-embed.zip -DestinationPath src-tauri/python -Force
+          $sp = "src-tauri/python/Lib/site-packages"
+          New-Item -ItemType Directory -Force -Path $sp | Out-Null
+          python -m pip install --upgrade pip
+          python -m pip install --only-binary=:all: --target $sp pillow==13.0.0 numpy==2.5.4 opencv-python-headless==5.1.0.95
+          # embeddable 파이썬의 경로 파일(._pth)에 site-packages 와 site 활성화 추가
+          $pth = "src-tauri/python/python312._pth"
+          (Get-Content $pth) -replace '#import site', 'import site' | Set-Content $pth -Encoding ascii
+          Add-Content $pth 'Lib\site-packages' -Encoding ascii
+          Get-Content $pth
+          # 번들 파이썬 자체 점검 (Pillow·NumPy 필수, OpenCV 자동 선별용)
+          & src-tauri/python/python.exe -c "import PIL, numpy, cv2; print('BUNDLED_PYTHON_OK', PIL.__version__, numpy.__version__, cv2.__version__)"
+
+      - name: Bundle FFmpeg (ffmpeg.exe only)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path src-tauri/binaries | Out-Null
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-extract -Force
+          $exe = Get-ChildItem ffmpeg-extract -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          if (-not $exe) { throw "ffmpeg.exe not found in archive" }
+          Copy-Item $exe.FullName src-tauri/binaries/ffmpeg.exe -Force
+          & src-tauri/binaries/ffmpeg.exe -version | Select-Object -First 1
+
+      - name: Install Tauri 2 CLI
+        run: npm install -g @tauri-apps/cli@^2
+
+      - name: Build Windows NSIS installer
+        shell: pwsh
+        run: |
+          tauri build --bundles nsis --ci
+          Get-ChildItem src-tauri/target/release/bundle/nsis | Format-Table Name, Length
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: warm-video-windows-installer
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (installer download link)
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "v1.0.0-build.$($env:GITHUB_RUN_NUMBER)"
+          $files = @(Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe" | ForEach-Object { $_.FullName })
+          $notes = @"
+          따뜻한 영상 v1.0.0 (Windows 64비트 설치 파일 · 빌드 #$($env:GITHUB_RUN_NUMBER))
+
+          - 오프닝·엔딩 카드 공식 컬러 로고 35~40% 축소(v3) 반영
+          - 바탕화면 바로가기 자동 생성 (NSIS 훅)
+          - 번들 구성: Python 3.12 + Pillow/NumPy/OpenCV, FFmpeg
+          - 다운로드: 아래 Assets의 *-setup.exe
+          "@
+          gh release create $tag @files --repo $env:GITHUB_REPOSITORY --title "따뜻한 영상 v1.0.0 (빌드 #$($env:GITHUB_RUN_NUMBER))" --notes $notes
